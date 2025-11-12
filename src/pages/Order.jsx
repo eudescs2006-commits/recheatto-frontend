@@ -2,11 +2,10 @@ import React, {useState, useEffect} from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 
-const response = await fetch(`${import.meta.env.VITE_API_URL}/pedido`, { ... })
-
 const API = import.meta.env.VITE_API_URL || 'https://recheatto-backend.onrender.com'
 
 export default function Order(){
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/pedido`, { ... })
   const [products, setProducts] = useState([])
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
