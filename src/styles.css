@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root{
+  --gold:#caa25b;
+}
+.text-gold{ color:var(--gold); }
+.bg-gold{ background:var(--gold); color:#111 }
+input, textarea { border: none; }
