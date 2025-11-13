@@ -1,78 +1,90 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
 
 export default function Order() {
-  const [nome, setNome] = useState("");
-  const [endereco, setEndereco] = useState("");
-  const [pedido, setPedido] = useState("");
-  const [mensagem, setMensagem] = useState("");
-  const [erro, setErro] = useState("");
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  const [order, setOrder] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const enviarPedido = async () => {
-    setErro("");
-    setMensagem("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMessage('');
+    setLoading(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/pedido`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          nome,
-          endereco,
-          pedido,
-        }),
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, address, order }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        setMensagem("✅ Seu pedido foi enviado com sucesso!");
+        setMessage('✅ Seu pedido foi enviado com sucesso! 🍟');
+        setName('');
+        setAddress('');
+        setOrder('');
       } else {
-        setErro(data.msg || "❌ Erro ao enviar pedido. Tente novamente.");
+        setMessage(`❌ Erro: ${data.msg || 'Não foi possível enviar o pedido.'}`);
       }
-    } catch (err) {
-      console.error(err);
-      setErro("❌ Erro de conexão com o servidor. Verifique sua internet ou tente novamente mais tarde.");
+    } catch (error) {
+      setMessage('❌ Erro de conexão com o servidor. Verifique sua internet ou tente novamente mais tarde.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-6">
-      <h1 className="text-2xl font-bold mb-4">Fazer Pedido</h1>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-yellow-100 p-4">
+      <h1 className="text-3xl font-bold mb-4 text-yellow-800">🍔 Fazer Pedido</h1>
 
-      <input
-        className="border p-2 rounded mb-2 w-full max-w-sm"
-        type="text"
-        placeholder="Seu nome"
-        value={nome}
-        onChange={(e) => setNome(e.target.value)}
-      />
+      <form onSubmit={handleSubmit} className="bg-white shadow-md rounded-2xl p-6 w-full max-w-md">
+        <label className="block mb-2 font-semibold text-yellow-700">Nome</label>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Seu nome"
+          required
+          className="w-full p-2 rounded border border-gray-300 text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+        />
 
-      <input
-        className="border p-2 rounded mb-2 w-full max-w-sm"
-        type="text"
-        placeholder="Endereço"
-        value={endereco}
-        onChange={(e) => setEndereco(e.target.value)}
-      />
+        <label className="block mt-4 mb-2 font-semibold text-yellow-700">Endereço</label>
+        <input
+          type="text"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="Rua, número e bairro"
+          required
+          className="w-full p-2 rounded border border-gray-300 text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+        />
 
-      <textarea
-        className="border p-2 rounded mb-2 w-full max-w-sm"
-        placeholder="Detalhes do pedido"
-        value={pedido}
-        onChange={(e) => setPedido(e.target.value)}
-      />
+        <label className="block mt-4 mb-2 font-semibold text-yellow-700">Pedido</label>
+        <textarea
+          value={order}
+          onChange={(e) => setOrder(e.target.value)}
+          placeholder="Ex: Batata Tradicional, 2 Refrigerantes..."
+          required
+          className="w-full p-2 rounded border border-gray-300 text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+        ></textarea>
 
-      <button
-        onClick={enviarPedido}
-        className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition-all"
-      >
-        Enviar pedido
-      </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className={`mt-4 w-full p-3 rounded-2xl font-bold text-white transition ${
+            loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-yellow-500 hover:bg-yellow-600'
+          }`}
+        >
+          {loading ? 'Enviando...' : 'Enviar Pedido'}
+        </button>
 
-      {mensagem && <p className="text-green-600 mt-3">{mensagem}</p>}
-      {erro && <p className="text-red-600 mt-3">{erro}</p>}
+        {message && (
+          <p className="mt-4 text-center font-medium text-yellow-800">{message}</p>
+        )}
+      </form>
     </div>
   );
 }
+
